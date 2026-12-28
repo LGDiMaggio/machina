@@ -239,6 +239,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Accepted:** a whole number in either form, such as `"12"`, `"12.000"`, `12` or `12.0`, reads as that number.
   - **Refused:** a fraction (`"12.5"`, `12.7`, `0.5`), a boolean, NaN, infinity, a value that is neither a number nor numeric text, and a whole number of more than 12 digits. The refusal is the same value-free `ConnectorSchemaError` as other unmappable records, with the message `… (AvailableQuantity is not a whole number)`, or `… is not a whole number of at most 12 digits)` beyond the bound. The bound is checked before the integer is built, so text such as `"1E+1000000"` is refused at once.
   - **Unchanged:** a negative quantity or cycle value is still refused by the domain model, and prices and every other field read as before.
+- **The release build tests the tagged commit with the optional extras, as CI does on pull requests.** The `build` job of `release.yml` installed `.[dev]` only, so the suites that need the `excel`, `calendar`, `litellm` and `mcp` extras, and the mock-CMMS contract test that needs FastAPI, skipped on the tag: on Python 3.11, 5150 tests ran and 53 skipped. It now installs what the `ci-extras` job installs, and 5692 run with 9 skipped. `tests/test_workflow_policy.py` fails if the two installs drift apart again ([#87](https://github.com/LGDiMaggio/machina/issues/87)).
 
 ## [0.4.0] - 2026-10-04
 

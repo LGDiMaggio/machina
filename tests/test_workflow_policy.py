@@ -841,3 +841,29 @@ def test_image_evidence_uploads_keep_failure_evidence() -> None:
     assert step["with"].get("if-no-files-found") == "error"
     assert step["with"].get("retention-days") == 90
     assert step["with"]["path"] == "evidence/"
+
+
+# The release build runs the test suite again on the tagged commit. With the
+# dev extra alone, the suites that need optional extras skipped there, so the
+# tag was released on less than ci-extras tests on pull requests (#87).
+CI = WORKFLOWS / "ci.yml"
+RELEASE = WORKFLOWS / "release.yml"
+
+
+def _install_commands(path: Path, job: str) -> list[str]:
+    """The commands of the one step of ``job`` that installs the package."""
+    runs = [
+        step["run"]
+        for step in _load(path)["jobs"][job]["steps"]
+        if "pip install -e" in step.get("run", "")
+    ]
+    assert len(runs) == 1, f"{path.name} {job}: {len(runs)} steps install the package"
+    lines = (line.strip() for line in runs[0].splitlines())
+    return [line for line in lines if line and not line.startswith("#")]
+
+
+def test_release_build_installs_what_ci_extras_tests() -> None:
+    release = _install_commands(RELEASE, "build")
+    extras = _install_commands(CI, "ci-extras")
+    missing = [command for command in extras if command not in release]
+    assert not missing, f"the release build does not run: {missing}"
